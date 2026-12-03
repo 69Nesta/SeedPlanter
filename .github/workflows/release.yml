@@ -1,0 +1,87 @@
+name: Build & Release
+
+# Every push to main builds the plugin and publishes a jar:
+#  - if the version in pom.xml has no tag yet -> stable release "v<version>"
+#  - otherwise                                 -> refreshes the rolling "dev" pre-release
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Build
+        run: mvn -B -ntp package
+
+      - name: Read project version
+        id: meta
+        run: |
+          VERSION=$(mvn -B -q -ntp help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "jar=target/SeedPlanter-$VERSION.jar" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "stable=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "stable=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeedPlanter-${{ steps.meta.outputs.version }}-${{ steps.meta.outputs.short_sha }}
+          path: ${{ steps.meta.outputs.jar }}
+
+      - name: Publish stable release
+        if: steps.meta.outputs.stable == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          JAR: ${{ steps.meta.outputs.jar }}
+        run: |
+          gh release create "v$VERSION" "$JAR" \
+            --target "$GITHUB_SHA" \
+            --title "SeedPlanter v$VERSION" \
+            --generate-notes \
+            --latest
+
+      - name: Publish dev pre-release
+        if: steps.meta.outputs.stable == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          JAR: ${{ steps.meta.outputs.jar }}
+          SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
+        run: |
+          DEV_JAR="SeedPlanter-$VERSION-dev+$SHORT_SHA.jar"
+          cp "$JAR" "$DEV_JAR"
+          gh release delete dev --cleanup-tag --yes || true
+          gh release create dev "$DEV_JAR" \
+            --target "$GITHUB_SHA" \
+            --title "Development build ($SHORT_SHA)" \
+            --notes "Automatic build of \`main\` at $GITHUB_SHA. Unstable, use at your own risk. Stable versions are published as \`v*\` releases." \
+            --prerelease
