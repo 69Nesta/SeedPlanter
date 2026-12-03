@@ -19,6 +19,15 @@ SeedPlanter:
     - NETHERITE_HOE
     # - DIAMOND_HOE
 
+  # Planting radius around the clicked block: 1 = 3x3, 2 = 5x5, ...
+  radius: 1
+
+  # Don't consume seeds for players in creative mode.
+  creative-free: true
+
+  # Sound key played when crops are planted (leave empty to disable).
+  sound: "item.crop.plant"
+
   messages:
     added: "%prefix% &aThe SeedPlanter enchantment has been added!"
     removed: "%prefix% &aThe SeedPlanter enchantment has been removed!"

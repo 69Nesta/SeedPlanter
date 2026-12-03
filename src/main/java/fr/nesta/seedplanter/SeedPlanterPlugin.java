@@ -61,8 +61,20 @@ public final class SeedPlanterPlugin extends JavaPlugin {
         return allowedItems;
     }
 
+    public int getRadius() {
+        return Math.max(0, Math.min(getConfig().getInt("SeedPlanter.radius", 1), 5));
+    }
+
+    public boolean isCreativeFree() {
+        return getConfig().getBoolean("SeedPlanter.creative-free", true);
+    }
+
     public boolean isGlintEnabled() {
         return getConfig().getBoolean("SeedPlanter.glint", true);
+    }
+
+    public String getSound() {
+        return getConfig().getString("SeedPlanter.sound", "");
     }
 
     public String getLore() {
