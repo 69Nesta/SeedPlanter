@@ -1,21 +1,33 @@
-main: fr.nesta.seedplanter.Main
 name: SeedPlanter
-version: 1.0
-description: A SeedPlanter Plugin
+main: fr.nesta.seedplanter.SeedPlanterPlugin
+version: '${project.version}'
+description: Plant a 3x3 area of crops in one click with a SeedPlanter hoe.
 api-version: '1.20'
 author: 69Nesta
 prefix: SP
+
 commands:
   seedplanter:
+    description: Toggle SeedPlanter on the held item, or reload the config.
+    usage: /<command> [reload]
+    aliases: [sp]
     permission: seedplanter.enchant
-    permission-message: "You can use this !"
+    permission-message: "You don't have permission to use this command."
 
 permissions:
-  seedplanter.enchant:
-    description: Default permission
-    default: op
   seedplanter.*:
-    description: Wildcard permission
+    description: Grants every SeedPlanter permission.
     default: op
     children:
-      test.enchant: true
+      seedplanter.enchant: true
+      seedplanter.reload: true
+      seedplanter.use: true
+  seedplanter.enchant:
+    description: Add or remove SeedPlanter on the held item.
+    default: op
+  seedplanter.reload:
+    description: Reload the configuration.
+    default: op
+  seedplanter.use:
+    description: Use a SeedPlanter item to plant crops.
+    default: true

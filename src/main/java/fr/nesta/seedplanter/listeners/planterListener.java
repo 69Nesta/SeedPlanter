@@ -1,99 +1,67 @@
 package fr.nesta.seedplanter.listeners;
 
-import fr.nesta.seedplanter.CustomEnchants;
-import fr.nesta.seedplanter.Main;
-import org.bukkit.Location;
+import fr.nesta.seedplanter.SeedPlanterItem;
+import fr.nesta.seedplanter.SeedPlanterPlugin;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
-public class planterListener implements Listener {
-    private Main main;
+import java.util.EnumMap;
+import java.util.Map;
 
-    public planterListener(Main main) {
-        this.main = main;
+public final class PlanterListener implements Listener {
+
+    private static final Map<Material, Material> CROPS = new EnumMap<>(Material.class);
+
+    static {
+        CROPS.put(Material.WHEAT_SEEDS, Material.WHEAT);
+        CROPS.put(Material.BEETROOT_SEEDS, Material.BEETROOTS);
+        CROPS.put(Material.CARROT, Material.CARROTS);
+        CROPS.put(Material.POTATO, Material.POTATOES);
     }
 
-    @EventHandler()
-    public void onPlayerInteractEvent(PlayerInteractEvent event) {
-        if(event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+    private final SeedPlanterPlugin plugin;
 
-        if (event.getPlayer().getInventory().getItemInMainHand() == null) return;
-        if (!event.getPlayer().getInventory().getItemInMainHand().hasItemMeta()) return;
-        if (!event.getPlayer().getInventory().getItemInMainHand().getItemMeta().hasEnchant(CustomEnchants.SEEDPLANTER));
+    public PlanterListener(SeedPlanterPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        if (event.getHand() != EquipmentSlot.HAND) return;
 
         Player player = event.getPlayer();
-        Block block = event.getClickedBlock();
+        if (!SeedPlanterItem.isSeedPlanter(plugin, player.getInventory().getItemInMainHand())) return;
 
-        List<Material> seeds = new ArrayList<>();
-        seeds.add(Material.BEETROOT_SEEDS);
-        seeds.add(Material.WHEAT_SEEDS);
-        seeds.add(Material.CARROT);
-        seeds.add(Material.POTATO);
+        Block clicked = event.getClickedBlock();
+        if (clicked == null || !isFreeFarmland(clicked)) return;
 
-        if (block.getType() != Material.FARMLAND) return;
+        ItemStack seeds = player.getInventory().getItem(0);
+        if (seeds == null || !CROPS.containsKey(seeds.getType())) return;
+        Material crop = CROPS.get(seeds.getType());
 
-        if (player.getInventory().getItem(0) == null) return;
-        if (!seeds.contains(player.getInventory().getItem(0).getType())) return;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (seeds.getAmount() <= 0) break;
+                Block soil = clicked.getRelative(dx, 0, dz);
+                if (!isFreeFarmland(soil)) continue;
 
-        if (block.getWorld().getBlockAt(block.getX(), block.getY()+1, block.getZ()).getType() != Material.AIR) return;
-
-        Location loc = block.getLocation();
-        Block[] blocks = getBlocks(block);
-
-        for (Block b : blocks) {
-            if (b.getType() == Material.FARMLAND && block.getWorld().getBlockAt(b.getX(), b.getY()+1, b.getZ()).getType() == Material.AIR) {
-
-                block.getWorld().getBlockAt(b.getX(), b.getY() + 1, b.getZ()).setType(getMaterial(player.getInventory().getItem(0).getType()));
-                player.getInventory().getItem(0).setAmount(player.getInventory().getItem(0).getAmount()-1);
-                if (player.getInventory().getItem(0) == null) return;
+                soil.getRelative(BlockFace.UP).setType(crop);
+                seeds.setAmount(seeds.getAmount() - 1);
             }
         }
-
-
-
+        player.getInventory().setItem(0, seeds.getAmount() > 0 ? seeds : null);
     }
 
-    private Material getMaterial(Material m) {
-        switch (m) {
-            case BEETROOT_SEEDS:
-                return Material.BEETROOTS;
-            case WHEAT_SEEDS:
-                return Material.WHEAT;
-            case CARROT:
-                return Material.CARROTS;
-            case POTATO:
-                return Material.POTATOES;
-            default:
-                return null;
-        }
-    }
-    private Block[] getBlocks(Block center) {
-        Block[] blocks = new Block[9];
-
-        int x = center.getX();
-        int y = center.getY();
-        int z = center.getZ();
-
-
-        blocks[0] = center;
-        blocks[1] = center.getWorld().getBlockAt(x-1, y, z-1);
-        blocks[2] = center.getWorld().getBlockAt(x-1, y, z);
-        blocks[3] = center.getWorld().getBlockAt(x-1, y, z+1);
-
-        blocks[4] = center.getWorld().getBlockAt(x, y, z-1);
-        blocks[5] = center.getWorld().getBlockAt(x, y, z+1);
-
-        blocks[6] = center.getWorld().getBlockAt(x+1, y, z-1);
-        blocks[7] = center.getWorld().getBlockAt(x+1, y, z);
-        blocks[8] = center.getWorld().getBlockAt(x+1, y, z+1);
-
-        return blocks;
+    private static boolean isFreeFarmland(Block block) {
+        return block.getType() == Material.FARMLAND && block.getRelative(BlockFace.UP).getType().isAir();
     }
 }

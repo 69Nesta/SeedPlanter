@@ -1,10 +1,28 @@
+# ─────────────────────────────────────────────
+#  SeedPlanter configuration
+#  Colour codes use '&' (e.g. &a, &6, &l).
+#  Run /seedplanter reload after editing.
+# ─────────────────────────────────────────────
+
 prefix: "&6[&bSP&6]&r"
 
 SeedPlanter:
-  lore: 'SeedPlanter I'
-  items: ['NETHERITE_HOE'] # ['NETHERITE_HOE', 'DIAMOND_HOE', '...'] -> https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html
-  added: "%prefix% &aThe SeedPlanter enchantment has been added !"
-  remove: "%prefix% &aThe SeedPlanter enchantment has been removed !"
-  wrongItem: "%prefix% &cThis item does not support SeedPlanter !"
-  error: "%prefix% &cAn error occurred try later or contact Administrator !"
+  # Lore line added to SeedPlanter items.
+  lore: "&7SeedPlanter I"
 
+  # Make SeedPlanter items shimmer like enchanted items (Minecraft 1.20.5+ only).
+  glint: true
+
+  # Items that can receive SeedPlanter.
+  # Full list: https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html
+  items:
+    - NETHERITE_HOE
+    # - DIAMOND_HOE
+
+  messages:
+    added: "%prefix% &aThe SeedPlanter enchantment has been added!"
+    removed: "%prefix% &aThe SeedPlanter enchantment has been removed!"
+    wrong-item: "%prefix% &cThis item does not support SeedPlanter!"
+    players-only: "%prefix% &cOnly players can use this command."
+    reloaded: "%prefix% &aConfiguration reloaded."
+    no-permission: "%prefix% &cYou don't have permission to do that."
