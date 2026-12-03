@@ -29,24 +29,12 @@ right-click farmland and it sows a 3×3 area (or larger) using the seeds in your
 
 ## 🎬 Demo
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://www.youtube.com/watch?v=6ClSirF7YEI">
-        <img src="https://img.youtube.com/vi/6ClSirF7YEI/maxresdefault.jpg" alt="SeedPlanter: plant a 3x3 field in one click">
-      </a>
-      <br><b>Plant a 3×3 field in one click</b>
-      <br><sub>Right-click farmland with a SeedPlanter hoe and the whole area is sown.</sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="https://www.youtube.com/watch?v=WELReY5WEEA">
-        <img src="https://img.youtube.com/vi/WELReY5WEEA/maxresdefault.jpg" alt="SeedPlanter: add and remove the enchantment with /seedplanter">
-      </a>
-      <br><b>Enchant your hoe with <code>/seedplanter</code></b>
-      <br><sub>Toggle the SeedPlanter enchantment on the item in your hand.</sub>
-    </td>
-  </tr>
-</table>
+<div align="center">
+  <a href="https://www.youtube.com/watch?v=KBHbD2A2-hg">
+    <img src="https://img.youtube.com/vi/KBHbD2A2-hg/maxresdefault.jpg" width="720" alt="SeedPlanter: Enchant Your Hoe & Plant a 3x3 Field in One Click">
+  </a>
+  <br><sub>▶️ <b>Enchant your hoe with <code>/seedplanter</code>, then plant a 3×3 field in one click.</b></sub>
+</div>
 
 ## 📦 Installation
 
