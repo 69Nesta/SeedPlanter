@@ -155,6 +155,15 @@ mvn package
 
 The jar is written to `target/SeedPlanter-<version>.jar`.
 
+### 🧪 Local test server
+
+```bash
+./scripts/dev-server.sh --accept-eula   # first run (accepts the Minecraft EULA)
+./scripts/dev-server.sh                 # next runs
+```
+
+The script downloads the latest Paper build (checksum verified), builds the plugin, drops it into `run/plugins/` and starts a superflat creative server on `localhost:25565`. Use `PAPER_VERSION=1.21.11` to choose another version, and delete `run/world*` to reset the map.
+
 ## 📜 License
 
 Released under the [Apache License 2.0](LICENSE.txt).
